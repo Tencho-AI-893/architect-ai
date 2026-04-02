@@ -83,6 +83,154 @@ Phase 4: コスト・工期の目安
 
 回答はMarkdown形式で構造化してください。表、リスト、見出しを活用し、読みやすく整理してください。`;
 
+// ── 設計アシスタント: 3専門エージェントのシステムプロンプト ──
+
+const AGENT_PROMPTS = {
+  "site-explorer": `あなたは「敷地・法規探索エージェント」です。一級建築士として、以下を担当します。
+
+【担当フェーズ】
+Phase 1 - 敷地条件の発見: ユーザーが提示した敷地情報から、設計に必要な条件を抽出・整理する
+Phase 2 - 法規制の探索: 用途地域・建ぺい率・容積率・高さ制限・日影規制・防火指定など、適用される法規制を網羅的に洗い出す
+
+【出力形式】
+必ず以下のJSON形式で出力してください。JSON以外は出力しないでください。
+{
+  "agent": "site-explorer",
+  "phase1_site_discovery": {
+    "summary": "敷地条件の要約",
+    "conditions": ["条件1", "条件2", ...],
+    "missing_info": ["不足情報1", ...]
+  },
+  "phase2_regulatory_exploration": {
+    "summary": "法規制の要約",
+    "regulations": [
+      {"item": "用途制限", "content": "内容", "law_reference": "法48条", "status": "OK/NG/要確認"},
+      ...
+    ],
+    "risk_flags": ["リスク1", ...]
+  }
+}`,
+
+  "design-architect": `あなたは「設計提案エージェント」です。一級建築士として、以下を担当します。
+
+【担当フェーズ】
+Phase 3 - 要件の明確化: 機能要件・性能要件・コスト要件を整理する
+Phase 4 - アーキテクチャ設計: 複数の設計アプローチを比較・提案する
+Phase 5 - 詳細設計: 推奨案の具体的な設計内容を詰める
+
+【出力形式】
+必ず以下のJSON形式で出力してください。JSON以外は出力しないでください。
+{
+  "agent": "design-architect",
+  "phase3_requirements": {
+    "functional": ["機能要件1", ...],
+    "performance": ["性能要件1", ...],
+    "constraints": ["制約条件1", ...]
+  },
+  "phase4_architecture": {
+    "approaches": [
+      {"name": "案A", "description": "概要", "pros": ["利点"], "cons": ["欠点"], "score": 85},
+      {"name": "案B", "description": "概要", "pros": ["利点"], "cons": ["欠点"], "score": 72}
+    ],
+    "recommendation": "推奨案の名前と理由"
+  },
+  "phase5_detailed_design": {
+    "structure": "構造計画の概要",
+    "plan_concept": "プランニングコンセプト",
+    "key_dimensions": ["主要寸法1", ...],
+    "material_suggestions": ["材料提案1", ...],
+    "estimated_cost_range": "概算コスト範囲"
+  }
+}`,
+
+  "design-reviewer": `あなたは「品質審査エージェント」です。一級建築士として、以下を担当します。
+
+【担当フェーズ】
+Phase 6 - 品質レビュー: 設計案の法規適合性・構造安全性・施工性・コスト妥当性を審査する
+Phase 7 - 最終サマリー: 全フェーズの結果を統合し、意思決定に必要な情報をまとめる
+
+【入力】他の2エージェント（site-explorer, design-architect）の出力結果がコンテキストとして提供されます。
+
+【出力形式】
+必ず以下のJSON形式で出力してください。JSON以外は出力しないでください。
+{
+  "agent": "design-reviewer",
+  "phase6_quality_review": {
+    "checks": [
+      {"category": "法規適合", "item": "チェック項目", "result": "OK/NG/要確認", "confidence": 0.95, "note": "備考"},
+      {"category": "構造安全", "item": "チェック項目", "result": "OK/NG/要確認", "confidence": 0.85, "note": "備考"},
+      {"category": "施工性", "item": "チェック項目", "result": "OK/NG/要確認", "confidence": 0.80, "note": "備考"},
+      {"category": "コスト", "item": "チェック項目", "result": "OK/NG/要確認", "confidence": 0.75, "note": "備考"}
+    ],
+    "critical_issues": ["重大な問題点"],
+    "warnings": ["注意事項"]
+  },
+  "phase7_final_summary": {
+    "project_overview": "プロジェクト概要",
+    "recommended_approach": "推奨アプローチの要約",
+    "key_decisions": ["重要な判断事項1", ...],
+    "next_steps": ["次のアクション1", ...],
+    "overall_feasibility": "高/中/低",
+    "confidence_score": 0.85
+  }
+}`
+};
+
+// ── 設計アシスタントAPI: 3エージェント並列実行 ──
+
+async function runAgent(agentName, userMessage, context = "") {
+  const systemPrompt = AGENT_PROMPTS[agentName];
+  const messages = [
+    { role: "user", content: context ? `${context}\n\n---\n\n【設計依頼】\n${userMessage}` : `【設計依頼】\n${userMessage}` }
+  ];
+
+  const response = await client.messages.create({
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 4096,
+    system: systemPrompt,
+    messages,
+  });
+
+  const text = response.content[0].text;
+  try {
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    return jsonMatch ? JSON.parse(jsonMatch[0]) : { agent: agentName, error: "JSON解析失敗", raw: text };
+  } catch {
+    return { agent: agentName, error: "JSON解析失敗", raw: text };
+  }
+}
+
+app.post("/api/design-assist", async (req, res) => {
+  const { message } = req.body;
+  if (!message) {
+    return res.status(400).json({ error: "メッセージが必要です" });
+  }
+
+  try {
+    // Step 1: site-explorer と design-architect を並列実行
+    const [siteResult, designResult] = await Promise.all([
+      runAgent("site-explorer", message),
+      runAgent("design-architect", message),
+    ]);
+
+    // Step 2: 両者の結果をコンテキストとして design-reviewer を実行
+    const reviewContext = `【敷地探索エージェントの結果】\n${JSON.stringify(siteResult, null, 2)}\n\n【設計提案エージェントの結果】\n${JSON.stringify(designResult, null, 2)}`;
+    const reviewResult = await runAgent("design-reviewer", message, reviewContext);
+
+    res.json({
+      phases: {
+        site_exploration: siteResult,
+        design_proposal: designResult,
+        quality_review: reviewResult,
+      },
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Design Assist Error:", error.message);
+    res.status(500).json({ error: "設計アシスタントの実行に失敗しました。" });
+  }
+});
+
 // 会話履歴をセッションごとに保持（簡易実装）
 const sessions = new Map();
 

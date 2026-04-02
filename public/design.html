@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>設計アシスタント - 一級建築士AI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #0f1117;
+      color: #e4e4e7;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #1a1b23;
+      border-bottom: 1px solid #2a2b35;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo h1 { font-size: 16px; font-weight: 600; color: #f4f4f5; }
+    .logo p { font-size: 11px; color: #71717a; }
+
+    .nav-link {
+      color: #a1a1aa; text-decoration: none; font-size: 13px;
+      padding: 6px 14px; border: 1px solid #3f3f46; border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover { border-color: #3b82f6; color: #e4e4e7; }
+
+    .main { flex: 1; overflow-y: auto; padding: 24px 20px; }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Input section */
+    .input-section {
+      background: #1a1b23; border: 1px solid #2a2b35; border-radius: 12px;
+      padding: 24px; margin-bottom: 24px;
+    }
+
+    .input-section h2 { font-size: 18px; margin-bottom: 4px; color: #f4f4f5; }
+    .input-section .sub { font-size: 13px; color: #71717a; margin-bottom: 16px; }
+
+    .input-section textarea {
+      width: 100%; background: #27272a; border: 1px solid #3f3f46; color: #e4e4e7;
+      padding: 14px 16px; border-radius: 10px; font-size: 14px; font-family: inherit;
+      resize: vertical; min-height: 100px; outline: none; transition: border-color 0.2s;
+    }
+    .input-section textarea:focus { border-color: #8b5cf6; }
+    .input-section textarea::placeholder { color: #52525b; }
+
+    .templates-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    }
+    .tmpl {
+      background: #27272a; border: 1px solid #3f3f46; padding: 8px 14px;
+      border-radius: 8px; font-size: 12px; color: #a1a1aa; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tmpl:hover { border-color: #8b5cf6; color: #e4e4e7; }
+
+    .run-btn {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border: none; color: #fff; padding: 12px 32px; border-radius: 10px;
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+      margin-top: 12px;
+    }
+    .run-btn:hover { opacity: 0.9; }
+    .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Pipeline visualization */
+    .pipeline { display: none; margin-bottom: 24px; }
+    .pipeline.active { display: block; }
+
+    .pipeline-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .pipeline-header h3 { font-size: 16px; color: #f4f4f5; }
+    .pipeline-status {
+      font-size: 12px; padding: 4px 10px; border-radius: 12px;
+      font-weight: 500;
+    }
+    .pipeline-status.running { background: #1e1b4b; color: #a78bfa; }
+    .pipeline-status.done { background: #052e16; color: #4ade80; }
+
+    .agents-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .agent-card {
+      background: #1a1b23; border: 1px solid #2a2b35; border-radius: 10px;
+      padding: 16px; transition: border-color 0.3s;
+    }
+    .agent-card.active { border-color: #8b5cf6; }
+    .agent-card.done { border-color: #4ade80; }
+    .agent-card.error { border-color: #ef4444; }
+
+    .agent-name {
+      font-size: 13px; font-weight: 600; margin-bottom: 4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .agent-name .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .agent-card .dot { background: #3f3f46; }
+    .agent-card.active .dot { background: #8b5cf6; animation: pulse 1.5s infinite; }
+    .agent-card.done .dot { background: #4ade80; }
+    .agent-card.error .dot { background: #ef4444; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .agent-phases { font-size: 11px; color: #71717a; }
+
+    .phases-bar {
+      display: flex; gap: 4px; margin-top: 20px;
+    }
+    .phase-step {
+      flex: 1; height: 6px; border-radius: 3px; background: #27272a;
+      transition: background 0.5s;
+    }
+    .phase-step.done { background: #4ade80; }
+    .phase-step.active { background: #8b5cf6; animation: pulse 1.5s infinite; }
+
+    .phase-labels {
+      display: flex; gap: 4px; margin-top: 6px;
+    }
+    .phase-label {
+      flex: 1; font-size: 10px; color: #52525b; text-align: center;
+      transition: color 0.3s;
+    }
+    .phase-label.done { color: #4ade80; }
+    .phase-label.active { color: #a78bfa; }
+
+    /* Results */
+    .results { display: none; }
+    .results.active { display: block; }
+
+    .result-section {
+      background: #1a1b23; border: 1px solid #2a2b35; border-radius: 12px;
+      margin-bottom: 16px; overflow: hidden;
+    }
+
+    .result-header {
+      padding: 16px 20px; cursor: pointer; display: flex;
+      align-items: center; justify-content: space-between;
+      transition: background 0.2s;
+    }
+    .result-header:hover { background: #1f2029; }
+    .result-header h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .result-header .badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 10px;
+      font-weight: 500;
+    }
+    .badge.ok { background: #052e16; color: #4ade80; }
+    .badge.warn { background: #451a03; color: #fb923c; }
+    .badge.ng { background: #450a0a; color: #f87171; }
+    .badge.info { background: #1e1b4b; color: #a78bfa; }
+
+    .result-body { padding: 0 20px 20px; display: none; }
+    .result-section.open .result-body { display: block; }
+    .result-header .arrow { transition: transform 0.2s; color: #71717a; }
+    .result-section.open .arrow { transform: rotate(90deg); }
+
+    .data-table {
+      width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0;
+    }
+    .data-table th {
+      background: #0f1117; color: #a1a1aa; padding: 8px 12px;
+      text-align: left; font-weight: 600; border-bottom: 1px solid #2a2b35;
+    }
+    .data-table td {
+      padding: 8px 12px; border-bottom: 1px solid #1f2029; color: #d4d4d8;
+    }
+
+    .tag {
+      display: inline-block; font-size: 11px; padding: 2px 8px;
+      border-radius: 4px; font-weight: 500;
+    }
+    .tag-ok { background: #052e16; color: #4ade80; }
+    .tag-ng { background: #450a0a; color: #f87171; }
+    .tag-warn { background: #451a03; color: #fb923c; }
+
+    .score-bar {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .score-track {
+      flex: 1; height: 6px; background: #27272a; border-radius: 3px; max-width: 120px;
+    }
+    .score-fill { height: 100%; border-radius: 3px; }
+
+    .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
+    .mini-card {
+      background: #0f1117; border: 1px solid #1f2029; border-radius: 8px; padding: 12px;
+    }
+    .mini-card h4 { font-size: 12px; color: #a1a1aa; margin-bottom: 6px; }
+    .mini-card p { font-size: 13px; color: #e4e4e7; }
+
+    .list-items { list-style: none; padding: 0; }
+    .list-items li {
+      padding: 6px 0; border-bottom: 1px solid #1f2029; font-size: 13px; color: #d4d4d8;
+    }
+    .list-items li:last-child { border-bottom: none; }
+    .list-items li::before { content: "›"; margin-right: 8px; color: #8b5cf6; }
+
+    .summary-box {
+      background: linear-gradient(135deg, #1e1b4b, #0f1117);
+      border: 1px solid #4c1d95; border-radius: 12px; padding: 20px;
+    }
+    .summary-box h3 { font-size: 16px; color: #c4b5fd; margin-bottom: 12px; }
+    .feasibility {
+      font-size: 28px; font-weight: 700; margin: 8px 0;
+    }
+    .feasibility.high { color: #4ade80; }
+    .feasibility.mid { color: #fb923c; }
+    .feasibility.low { color: #f87171; }
+
+    .disclaimer {
+      text-align: center; font-size: 11px; color: #52525b; padding: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .agents-grid { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+      .templates-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">&#x2696;</div>
+      <div>
+        <h1>設計アシスタント</h1>
+        <p>3エージェント並列 &#x00B7; 7フェーズ自律設計</p>
+      </div>
+    </div>
+    <a href="/" class="nav-link">&#x2190; チャットに戻る</a>
+  </header>
+
+  <div class="main">
+    <div class="container">
+      <!-- Input -->
+      <div class="input-section" id="inputSection">
+        <h2>設計依頼を入力</h2>
+        <p class="sub">敷地条件・用途・規模を入力すると、3つの専門エージェントが7フェーズで設計を自律実行します。</p>
+        <div class="templates-row">
+          <div class="tmpl" onclick="fillTemplate(0)">RC造3階建て共同住宅</div>
+          <div class="tmpl" onclick="fillTemplate(1)">木造2階建て住宅</div>
+          <div class="tmpl" onclick="fillTemplate(2)">S造オフィスビル</div>
+          <div class="tmpl" onclick="fillTemplate(3)">保育園新築計画</div>
+        </div>
+        <textarea id="designInput" placeholder="例: 東京都世田谷区、敷地面積200㎡、第一種中高層住居専用地域、準防火地域。RC造3階建て共同住宅（6戸）を計画中。1階に駐車場2台分を確保したい。予算は1.5億円程度。"></textarea>
+        <button class="run-btn" id="runBtn" onclick="runDesign()">設計アシスタントを起動</button>
+      </div>
+
+      <!-- Pipeline -->
+      <div class="pipeline" id="pipeline">
+        <div class="pipeline-header">
+          <h3>設計パイプライン</h3>
+          <span class="pipeline-status running" id="pipelineStatus">実行中...</span>
+        </div>
+        <div class="agents-grid">
+          <div class="agent-card" id="agent-site">
+            <div class="agent-name"><span class="dot"></span>site-explorer</div>
+            <div class="agent-phases">敷地条件の発見 &#x2192; 法規制の探索</div>
+          </div>
+          <div class="agent-card" id="agent-design">
+            <div class="agent-name"><span class="dot"></span>design-architect</div>
+            <div class="agent-phases">要件明確化 &#x2192; 設計提案 &#x2192; 詳細設計</div>
+          </div>
+          <div class="agent-card" id="agent-review">
+            <div class="agent-name"><span class="dot"></span>design-reviewer</div>
+            <div class="agent-phases">品質レビュー &#x2192; 最終サマリー</div>
+          </div>
+        </div>
+        <div class="phases-bar">
+          <div class="phase-step" id="ps1"></div>
+          <div class="phase-step" id="ps2"></div>
+          <div class="phase-step" id="ps3"></div>
+          <div class="phase-step" id="ps4"></div>
+          <div class="phase-step" id="ps5"></div>
+          <div class="phase-step" id="ps6"></div>
+          <div class="phase-step" id="ps7"></div>
+        </div>
+        <div class="phase-labels">
+          <div class="phase-label" id="pl1">1. 敷地発見</div>
+          <div class="phase-label" id="pl2">2. 法規探索</div>
+          <div class="phase-label" id="pl3">3. 要件整理</div>
+          <div class="phase-label" id="pl4">4. 設計提案</div>
+          <div class="phase-label" id="pl5">5. 詳細設計</div>
+          <div class="phase-label" id="pl6">6. 品質審査</div>
+          <div class="phase-label" id="pl7">7. 最終報告</div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results" id="results"></div>
+
+      <div class="disclaimer">※AIによる参考情報です。実際の設計・申請は資格を持つ建築士および所管行政庁にご確認ください。</div>
+    </div>
+  </div>
+
+  <script>
+    const templates = [
+      "東京都世田谷区、敷地面積250㎡、第一種中高層住居専用地域、準防火地域。\nRC造3階建て共同住宅（8戸、1K〜1LDK）を計画。\n1階にエントランス・駐輪場・ゴミ置場を確保したい。\n予算は2億円程度。近隣は3〜5階建てのマンションが多い。",
+      "東京都杉並区、敷地面積150㎡、第一種低層住居専用地域、準防火地域。\n木造2階建て専用住宅（延床面積110㎡程度）。\n南側6m道路、北側隣地。家族4人（夫婦+子供2人）。\nリビングは20帖以上、書斎コーナー希望。予算3,500万円（建物のみ）。",
+      "東京都港区、敷地面積400㎡、商業地域、防火地域。\nS造5階建てオフィスビル、基準階面積250㎡程度。\n1階にエントランスロビーと貸店舗。\n屋上に設備スペース。予算6億円。CASBEE Aランク取得を目指す。",
+      "埼玉県さいたま市、敷地面積600㎡、第一種住居地域。\n認可保育園（定員60名、0〜5歳児）新築計画。\nRC造2階建て。園庭は基準面積以上確保。\n厨房・医務室・職員室完備。予算2.5億円。"
+    ];
+
+    function fillTemplate(i) {
+      document.getElementById("designInput").value = templates[i];
+    }
+
+    function setPhase(n, state) {
+      const step = document.getElementById("ps" + n);
+      const label = document.getElementById("pl" + n);
+      step.className = "phase-step " + state;
+      label.className = "phase-label " + state;
+    }
+
+    function setAgent(id, state) {
+      document.getElementById("agent-" + id).className = "agent-card " + state;
+    }
+
+    async function runDesign() {
+      const input = document.getElementById("designInput").value.trim();
+      if (!input) return;
+
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      btn.textContent = "実行中...";
+
+      const pipeline = document.getElementById("pipeline");
+      pipeline.classList.add("active");
+      document.getElementById("results").className = "results";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("pipelineStatus").className = "pipeline-status running";
+      document.getElementById("pipelineStatus").textContent = "実行中...";
+
+      // Reset phases
+      for (let i = 1; i <= 7; i++) setPhase(i, "");
+      setAgent("site", ""); setAgent("design", ""); setAgent("review", "");
+
+      // Animate: Phase 1-2 (site) + Phase 3-5 (design) in parallel
+      setPhase(1, "active"); setPhase(3, "active");
+      setAgent("site", "active"); setAgent("design", "active");
+
+      // Simulate progressive phase updates
+      const phaseTimer1 = setTimeout(() => { setPhase(1, "done"); setPhase(2, "active"); }, 3000);
+      const phaseTimer2 = setTimeout(() => { setPhase(3, "done"); setPhase(4, "active"); }, 4000);
+      const phaseTimer3 = setTimeout(() => { setPhase(4, "done"); setPhase(5, "active"); }, 7000);
+
+      try {
+        const res = await fetch("/api/design-assist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: input }),
+        });
+        const data = await res.json();
+
+        clearTimeout(phaseTimer1); clearTimeout(phaseTimer2); clearTimeout(phaseTimer3);
+
+        if (data.error) {
+          for (let i = 1; i <= 7; i++) setPhase(i, "");
+          setAgent("site", "error"); setAgent("design", "error"); setAgent("review", "error");
+          document.getElementById("pipelineStatus").className = "pipeline-status";
+          document.getElementById("pipelineStatus").textContent = "エラー";
+          document.getElementById("pipelineStatus").style.background = "#450a0a";
+          document.getElementById("pipelineStatus").style.color = "#f87171";
+          alert("エラー: " + data.error);
+        } else {
+          // Mark phases 1-5 done
+          for (let i = 1; i <= 5; i++) setPhase(i, "done");
+          setAgent("site", "done"); setAgent("design", "done");
+
+          // Animate review phases
+          setPhase(6, "active"); setAgent("review", "active");
+          await sleep(500);
+          setPhase(6, "done"); setPhase(7, "active");
+          await sleep(500);
+          setPhase(7, "done"); setAgent("review", "done");
+
+          document.getElementById("pipelineStatus").className = "pipeline-status done";
+          document.getElementById("pipelineStatus").textContent = "完了";
+
+          renderResults(data.phases);
+        }
+      } catch (err) {
+        for (let i = 1; i <= 7; i++) setPhase(i, "");
+        setAgent("site", "error"); setAgent("design", "error");
+        alert("通信エラーが発生しました。");
+      }
+
+      btn.disabled = false;
+      btn.textContent = "設計アシスタントを起動";
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function renderResults(phases) {
+      const container = document.getElementById("results");
+      container.className = "results active";
+
+      const site = phases.site_exploration || {};
+      const design = phases.design_proposal || {};
+      const review = phases.quality_review || {};
+
+      let html = "";
+
+      // Final summary (top)
+      if (review.phase7_final_summary) {
+        const s = review.phase7_final_summary;
+        const fClass = s.overall_feasibility === "高" ? "high" : s.overall_feasibility === "中" ? "mid" : "low";
+        const score = s.confidence_score ? Math.round(s.confidence_score * 100) : "—";
+        html += `
+        <div class="summary-box" style="margin-bottom:20px">
+          <h3>Phase 7: 最終サマリー</h3>
+          <p style="color:#d4d4d8;font-size:14px;margin:8px 0">${esc(s.project_overview || "")}</p>
+          <div style="display:flex;gap:24px;margin:12px 0;flex-wrap:wrap">
+            <div><span style="color:#a1a1aa;font-size:12px">実現可能性</span><div class="feasibility ${fClass}">${esc(s.overall_feasibility || "—")}</div></div>
+            <div><span style="color:#a1a1aa;font-size:12px">信頼度スコア</span><div class="feasibility" style="color:#c4b5fd">${score}%</div></div>
+          </div>
+          <p style="color:#e4e4e7;font-size:14px;margin:8px 0"><strong style="color:#c4b5fd">推奨アプローチ:</strong> ${esc(s.recommended_approach || "")}</p>
+          ${s.key_decisions ? `<div style="margin-top:12px"><strong style="color:#a1a1aa;font-size:12px">重要判断事項</strong><ul class="list-items">${s.key_decisions.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>` : ""}
+          ${s.next_steps ? `<div style="margin-top:12px"><strong style="color:#a1a1aa;font-size:12px">次のアクション</strong><ul class="list-items">${s.next_steps.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>` : ""}
+        </div>`;
+      }
+
+      // Site exploration
+      html += buildSection("Phase 1-2: 敷地探索・法規チェック", "info", () => {
+        let inner = "";
+        if (site.phase1_site_discovery) {
+          const p1 = site.phase1_site_discovery;
+          inner += `<p style="color:#d4d4d8;margin-bottom:12px">${esc(p1.summary || "")}</p>`;
+          if (p1.conditions) inner += `<div style="margin-bottom:12px"><strong style="color:#a1a1aa;font-size:12px">敷地条件</strong><ul class="list-items">${p1.conditions.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
+          if (p1.missing_info && p1.missing_info.length) inner += `<div style="margin-bottom:12px"><strong style="color:#fb923c;font-size:12px">不足情報</strong><ul class="list-items">${p1.missing_info.map(c => `<li style="color:#fb923c">${esc(c)}</li>`).join("")}</ul></div>`;
+        }
+        if (site.phase2_regulatory_exploration) {
+          const p2 = site.phase2_regulatory_exploration;
+          inner += `<p style="color:#d4d4d8;margin:12px 0">${esc(p2.summary || "")}</p>`;
+          if (p2.regulations) {
+            inner += `<table class="data-table"><thead><tr><th>項目</th><th>内容</th><th>根拠法令</th><th>判定</th></tr></thead><tbody>`;
+            p2.regulations.forEach(r => {
+              const cls = r.status === "OK" ? "tag-ok" : r.status === "NG" ? "tag-ng" : "tag-warn";
+              inner += `<tr><td>${esc(r.item)}</td><td>${esc(r.content)}</td><td>${esc(r.law_reference)}</td><td><span class="tag ${cls}">${esc(r.status)}</span></td></tr>`;
+            });
+            inner += `</tbody></table>`;
+          }
+          if (p2.risk_flags && p2.risk_flags.length) {
+            inner += `<div style="margin-top:12px"><strong style="color:#f87171;font-size:12px">リスクフラグ</strong><ul class="list-items">${p2.risk_flags.map(r => `<li style="color:#f87171">${esc(r)}</li>`).join("")}</ul></div>`;
+          }
+        }
+        return inner;
+      });
+
+      // Design proposal
+      html += buildSection("Phase 3-5: 設計提案", "info", () => {
+        let inner = "";
+        if (design.phase3_requirements) {
+          const p3 = design.phase3_requirements;
+          inner += `<div class="card-grid">`;
+          if (p3.functional) inner += `<div class="mini-card"><h4>機能要件</h4><ul class="list-items">${p3.functional.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>`;
+          if (p3.performance) inner += `<div class="mini-card"><h4>性能要件</h4><ul class="list-items">${p3.performance.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>`;
+          if (p3.constraints) inner += `<div class="mini-card"><h4>制約条件</h4><ul class="list-items">${p3.constraints.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>`;
+          inner += `</div>`;
+        }
+        if (design.phase4_architecture) {
+          const p4 = design.phase4_architecture;
+          if (p4.approaches) {
+            inner += `<h4 style="color:#a1a1aa;font-size:13px;margin:16px 0 8px">設計アプローチ比較</h4>`;
+            p4.approaches.forEach(a => {
+              const color = a.score >= 80 ? "#4ade80" : a.score >= 60 ? "#fb923c" : "#f87171";
+              inner += `
+              <div class="mini-card" style="margin-bottom:8px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <h4 style="color:#e4e4e7;font-size:14px">${esc(a.name)}</h4>
+                  <div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${a.score}%;background:${color}"></div></div><span style="font-size:13px;color:${color};font-weight:600">${a.score}</span></div>
+                </div>
+                <p style="font-size:13px;color:#d4d4d8;margin-bottom:8px">${esc(a.description)}</p>
+                <div style="display:flex;gap:16px;font-size:12px">
+                  <div style="flex:1"><span style="color:#4ade80">利点:</span> ${a.pros.map(p => esc(p)).join("、")}</div>
+                  <div style="flex:1"><span style="color:#f87171">欠点:</span> ${a.cons.map(p => esc(p)).join("、")}</div>
+                </div>
+              </div>`;
+            });
+          }
+          if (p4.recommendation) inner += `<p style="margin-top:12px;padding:12px;background:#052e16;border-radius:8px;font-size:13px;color:#4ade80"><strong>推奨:</strong> ${esc(p4.recommendation)}</p>`;
+        }
+        if (design.phase5_detailed_design) {
+          const p5 = design.phase5_detailed_design;
+          inner += `<h4 style="color:#a1a1aa;font-size:13px;margin:16px 0 8px">詳細設計</h4>`;
+          inner += `<div class="card-grid">`;
+          if (p5.structure) inner += `<div class="mini-card"><h4>構造計画</h4><p>${esc(p5.structure)}</p></div>`;
+          if (p5.plan_concept) inner += `<div class="mini-card"><h4>プランコンセプト</h4><p>${esc(p5.plan_concept)}</p></div>`;
+          if (p5.estimated_cost_range) inner += `<div class="mini-card"><h4>概算コスト</h4><p>${esc(p5.estimated_cost_range)}</p></div>`;
+          inner += `</div>`;
+          if (p5.key_dimensions) inner += `<div style="margin-top:8px"><strong style="color:#a1a1aa;font-size:12px">主要寸法</strong><ul class="list-items">${p5.key_dimensions.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>`;
+          if (p5.material_suggestions) inner += `<div style="margin-top:8px"><strong style="color:#a1a1aa;font-size:12px">材料提案</strong><ul class="list-items">${p5.material_suggestions.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>`;
+        }
+        return inner;
+      });
+
+      // Quality review
+      html += buildSection("Phase 6: 品質レビュー", review.phase6_quality_review?.critical_issues?.length ? "warn" : "ok", () => {
+        let inner = "";
+        if (review.phase6_quality_review) {
+          const p6 = review.phase6_quality_review;
+          if (p6.checks) {
+            inner += `<table class="data-table"><thead><tr><th>カテゴリ</th><th>チェック項目</th><th>判定</th><th>信頼度</th><th>備考</th></tr></thead><tbody>`;
+            p6.checks.forEach(c => {
+              const cls = c.result === "OK" ? "tag-ok" : c.result === "NG" ? "tag-ng" : "tag-warn";
+              const conf = c.confidence ? Math.round(c.confidence * 100) + "%" : "—";
+              inner += `<tr><td>${esc(c.category)}</td><td>${esc(c.item)}</td><td><span class="tag ${cls}">${esc(c.result)}</span></td><td>${conf}</td><td>${esc(c.note || "")}</td></tr>`;
+            });
+            inner += `</tbody></table>`;
+          }
+          if (p6.critical_issues && p6.critical_issues.length) {
+            inner += `<div style="margin-top:12px;padding:12px;background:#450a0a;border-radius:8px"><strong style="color:#f87171;font-size:12px">重大な問題点</strong><ul class="list-items">${p6.critical_issues.map(i => `<li style="color:#f87171">${esc(i)}</li>`).join("")}</ul></div>`;
+          }
+          if (p6.warnings && p6.warnings.length) {
+            inner += `<div style="margin-top:8px;padding:12px;background:#451a03;border-radius:8px"><strong style="color:#fb923c;font-size:12px">注意事項</strong><ul class="list-items">${p6.warnings.map(i => `<li style="color:#fb923c">${esc(i)}</li>`).join("")}</ul></div>`;
+          }
+        }
+        return inner;
+      });
+
+      container.innerHTML = html;
+
+      // Auto-open first and last sections
+      const sections = container.querySelectorAll(".result-section");
+      if (sections.length > 0) sections[0].classList.add("open");
+      if (sections.length > 1) sections[sections.length - 1].classList.add("open");
+    }
+
+    function buildSection(title, badgeType, contentFn) {
+      const badgeLabel = badgeType === "ok" ? "Pass" : badgeType === "warn" ? "Warning" : badgeType === "ng" ? "Issue" : "Info";
+      const content = contentFn();
+      return `
+      <div class="result-section open">
+        <div class="result-header" onclick="this.parentElement.classList.toggle('open')">
+          <h3>${title} <span class="badge ${badgeType}">${badgeLabel}</span></h3>
+          <span class="arrow">&#x25B6;</span>
+        </div>
+        <div class="result-body">${content}</div>
+      </div>`;
+    }
+
+    function esc(s) {
+      if (!s) return "";
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
