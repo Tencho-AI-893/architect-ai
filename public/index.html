@@ -3,491 +3,120 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>一級建築士AI</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+  <title>梅田高級クラブ｜スタッフ募集</title>
+  <meta name="description" content="大阪・梅田エリアの高級クラブ求人。未経験歓迎、高収入、安心のサポート体制。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: #0f1117;
-      color: #e4e4e7;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      background: #1a1b23;
-      border-bottom: 1px solid #2a2b35;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo-icon {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-    }
-
-    .logo h1 {
-      font-size: 16px;
-      font-weight: 600;
-      color: #f4f4f5;
-    }
-
-    .logo p {
-      font-size: 11px;
-      color: #71717a;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .mode-btn {
-      background: #27272a;
-      border: 1px solid #3f3f46;
-      color: #a1a1aa;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .mode-btn:hover { background: #3f3f46; color: #e4e4e7; }
-    .mode-btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
-
-    .reset-btn {
-      background: transparent;
-      border: 1px solid #3f3f46;
-      color: #71717a;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .reset-btn:hover { border-color: #ef4444; color: #ef4444; }
-
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .welcome {
-      text-align: center;
-      padding: 40px 20px;
-      color: #71717a;
-    }
-
-    .welcome h2 {
-      font-size: 22px;
-      color: #e4e4e7;
-      margin-bottom: 8px;
-    }
-
-    .welcome p { font-size: 14px; margin-bottom: 20px; }
-
-    .templates {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .template {
-      background: #1a1b23;
-      border: 1px solid #2a2b35;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #a1a1aa;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .template:hover { border-color: #3b82f6; color: #e4e4e7; }
-
-    .msg {
-      display: flex;
-      gap: 12px;
-      max-width: 800px;
-      width: 100%;
-      margin: 0 auto;
-      animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-    .msg-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .msg.user .msg-icon { background: #27272a; }
-    .msg.assistant .msg-icon { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-
-    .msg-body {
-      flex: 1;
-      font-size: 14px;
-      line-height: 1.7;
-      min-width: 0;
-    }
-
-    .msg.user .msg-body { color: #e4e4e7; }
-    .msg.assistant .msg-body { color: #d4d4d8; }
-
-    /* Markdown styling */
-    .msg-body h1, .msg-body h2, .msg-body h3 { color: #f4f4f5; margin: 16px 0 8px; }
-    .msg-body h1 { font-size: 18px; }
-    .msg-body h2 { font-size: 16px; }
-    .msg-body h3 { font-size: 14px; }
-    .msg-body p { margin: 6px 0; }
-    .msg-body ul, .msg-body ol { padding-left: 20px; margin: 6px 0; }
-    .msg-body li { margin: 3px 0; }
-    .msg-body strong { color: #f4f4f5; }
-    .msg-body code { background: #27272a; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
-    .msg-body pre { background: #1a1b23; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0; }
-    .msg-body pre code { background: none; padding: 0; }
-
-    .msg-body table {
-      border-collapse: collapse;
-      width: 100%;
-      margin: 8px 0;
-      font-size: 13px;
-    }
-
-    .msg-body th, .msg-body td {
-      border: 1px solid #3f3f46;
-      padding: 6px 10px;
-      text-align: left;
-    }
-
-    .msg-body th { background: #1a1b23; color: #a1a1aa; font-weight: 600; }
-    .msg-body td { color: #d4d4d8; }
-
-    .msg-body blockquote {
-      border-left: 3px solid #3b82f6;
-      padding-left: 12px;
-      color: #a1a1aa;
-      margin: 8px 0;
-    }
-
-    .typing {
-      display: flex;
-      gap: 4px;
-      padding: 4px 0;
-    }
-
-    .typing span {
-      width: 6px;
-      height: 6px;
-      background: #3b82f6;
-      border-radius: 50%;
-      animation: bounce 1.4s infinite ease-in-out;
-    }
-
-    .typing span:nth-child(2) { animation-delay: 0.2s; }
-    .typing span:nth-child(3) { animation-delay: 0.4s; }
-
-    @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0); }
-      40% { transform: scale(1); }
-    }
-
-    .input-area {
-      padding: 16px 20px;
-      border-top: 1px solid #2a2b35;
-      background: #1a1b23;
-      flex-shrink: 0;
-    }
-
-    .input-wrap {
-      max-width: 800px;
-      margin: 0 auto;
-      display: flex;
-      gap: 8px;
-    }
-
-    #input {
-      flex: 1;
-      background: #27272a;
-      border: 1px solid #3f3f46;
-      color: #e4e4e7;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      resize: none;
-      min-height: 44px;
-      max-height: 120px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    #input:focus { border-color: #3b82f6; }
-    #input::placeholder { color: #52525b; }
-
-    #send {
-      background: #1d4ed8;
-      border: none;
-      color: #fff;
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      transition: background 0.2s;
-      flex-shrink: 0;
-      align-self: flex-end;
-    }
-
-    #send:hover { background: #2563eb; }
-    #send:disabled { background: #27272a; cursor: not-allowed; }
-
-    .disclaimer {
-      text-align: center;
-      font-size: 11px;
-      color: #52525b;
-      padding: 8px;
-    }
-
-    @media (max-width: 640px) {
-      header { padding: 10px 14px; }
-      #chat { padding: 14px; }
-      .templates { flex-direction: column; }
-      .header-actions { gap: 4px; }
-      .mode-btn { padding: 5px 8px; font-size: 11px; }
-    }
-  </style>
+  <!-- Google Analytics 4 (dummy) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
 </head>
 <body>
-  <header>
-    <div class="logo">
-      <div class="logo-icon">&#x1F3D7;</div>
-      <div>
-        <h1>一級建築士AI</h1>
-        <p>建築設計・法規・構造の専門アシスタント</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="mode-btn active" onclick="setMode('pro')">専門家</button>
-      <button class="mode-btn" onclick="setMode('easy')">施主向け</button>
-      <button class="mode-btn" onclick="setMode('study')">試験対策</button>
-      <button class="reset-btn" onclick="resetChat()">リセット</button>
-    </div>
-  </header>
 
-  <div id="chat">
-    <div class="welcome" id="welcome">
-      <h2>一級建築士AIへようこそ</h2>
-      <p>建築設計・法規チェック・構造相談・省エネ設計・試験対策など、<br>一級建築士レベルの専門知識でサポートします。</p>
-      <div class="templates">
-        <div class="template" onclick="useTemplate('東京都世田谷区、第一種中高層住居専用地域、準防火地域でRC造3階建て共同住宅の法規チェックをお願いします')">法規チェック依頼</div>
-        <div class="template" onclick="useTemplate('木造2階建て住宅（延床120㎡）を計画中です。敷地は杉並区の第一種低層住居専用地域で、南側6m道路です。ボリュームスタディをお願いします。わかりやすく教えてください')">設計相談（施主向け）</div>
-        <div class="template" onclick="useTemplate('一級建築士試験の法規科目で、建ぺい率の緩和規定について教えてください')">試験対策</div>
-        <div class="template" onclick="useTemplate('延床面積500㎡の事務所ビルで、省エネ基準の適合義務について教えてください。ZEB Readyを目指す場合の設計戦略も教えてください')">省エネ設計</div>
-      </div>
+  <!-- ===== Hero / First View ===== -->
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-label">UMEDA LUXURY CLUB</p>
+      <h1 class="hero-catchcopy">梅田で一番、<br>賢く稼げる場所。</h1>
+      <p class="hero-subcopy">完全未経験からでも、あなたの価値を最大化する。<br>徹底した安全管理と高待遇をお約束します。</p>
+      <a href="#" class="cta-button cta-hero" data-cta="hero">
+        <span class="cta-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .348-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .349-.281.631-.63.631h-2.386a.63.63 0 0 1-.63-.631V9.232a.63.63 0 0 1 .63-.631h2.386c.349 0 .63.284.63.632 0 .348-.281.63-.63.63H17.61v1.001h1.755zM8.998 12.879a.63.63 0 0 1-.63.631.627.627 0 0 1-.532-.296l-1.973-3.11v2.775a.63.63 0 0 1-1.261 0V9.232a.63.63 0 0 1 .63-.631c.221 0 .425.116.536.305l1.968 3.098V9.232a.63.63 0 0 1 1.262 0v3.647zM12.202 13.51h-1.795a.63.63 0 0 1-.631-.631V9.232a.63.63 0 0 1 1.262 0v3.016h1.164c.349 0 .63.283.63.631a.63.63 0 0 1-.63.631zM15.15 13.51a.63.63 0 0 1-.63-.631V9.232a.63.63 0 0 1 1.261 0v3.647a.63.63 0 0 1-.631.631zM12 0C5.373 0 0 4.989 0 11.145c0 5.506 4.885 10.119 11.489 10.985.448.097 1.057.296 1.212.68.14.346.092.888.045 1.237l-.196 1.176c-.059.349-.275 1.367 1.198.745 1.472-.621 7.935-4.673 10.825-8.001C26.542 15.727 24 13.633 24 11.145 24 4.989 18.627 0 12 0z"/></svg>
+        </span>
+        まずはLINEで匿名相談する
+        <span class="cta-sub">24時間受付</span>
+      </a>
     </div>
+    <div class="scroll-indicator">
+      <span></span>
+    </div>
+  </section>
+
+  <!-- ===== Merit Section ===== -->
+  <section class="merits">
+    <h2 class="section-title"><span>MERIT</span>選ばれる3つの理由</h2>
+
+    <div class="merit-card">
+      <div class="merit-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+      <h3 class="merit-title">圧倒的な高収入</h3>
+      <p class="merit-desc">日払い対応・各種バック完備。業界トップクラスの報酬体系で、あなたの頑張りを正当に評価します。</p>
+      <ul class="merit-list">
+        <li>日給保証あり</li>
+        <li>各種バック・インセンティブ完備</li>
+        <li>日払い・週払い対応</li>
+      </ul>
+    </div>
+
+    <div class="merit-card">
+      <div class="merit-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          <circle cx="12" cy="16" r="1"></circle>
+        </svg>
+      </div>
+      <h3 class="merit-title">徹底したプライバシー保護</h3>
+      <p class="merit-desc">顔バレ・身バレ対策を徹底。個人情報の管理体制は業界最高水準。安心してお仕事に集中できます。</p>
+      <ul class="merit-list">
+        <li>顔出しNG完全対応</li>
+        <li>個人情報厳重管理</li>
+        <li>身バレ防止の専門チーム</li>
+      </ul>
+    </div>
+
+    <div class="merit-card">
+      <div class="merit-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </div>
+      <h3 class="merit-title">未経験でも安心のサポート体制</h3>
+      <p class="merit-desc">専属スタッフが丁寧にフォロー。マナー研修や接客指導も充実。ゼロからでも自信を持って働けます。</p>
+      <ul class="merit-list">
+        <li>専属スタッフによるマンツーマン指導</li>
+        <li>充実の研修プログラム</li>
+        <li>いつでも相談できる環境</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Message Section ===== -->
+  <section class="message-section">
+    <h2 class="section-title"><span>MESSAGE</span>あなたへのメッセージ</h2>
+    <div class="message-content">
+      <p>「興味はあるけど、不安...」<br>そう思うのは当然のことです。</p>
+      <p>だからこそ、私たちは<strong>匿名でのLINE相談</strong>をご用意しました。名前も顔も出す必要はありません。</p>
+      <p>まずは気軽に、あなたのペースで。<br>一歩踏み出すお手伝いをさせてください。</p>
+    </div>
+  </section>
+
+  <!-- ===== Spacer for fixed CTA ===== -->
+  <div class="footer-spacer"></div>
+
+  <!-- ===== Fixed Footer CTA ===== -->
+  <div class="fixed-cta">
+    <a href="#" class="cta-button cta-fixed" data-cta="fixed">
+      <span class="cta-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .348-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .349-.281.631-.63.631h-2.386a.63.63 0 0 1-.63-.631V9.232a.63.63 0 0 1 .63-.631h2.386c.349 0 .63.284.63.632 0 .348-.281.63-.63.63H17.61v1.001h1.755zM8.998 12.879a.63.63 0 0 1-.63.631.627.627 0 0 1-.532-.296l-1.973-3.11v2.775a.63.63 0 0 1-1.261 0V9.232a.63.63 0 0 1 .63-.631c.221 0 .425.116.536.305l1.968 3.098V9.232a.63.63 0 0 1 1.262 0v3.647zM12.202 13.51h-1.795a.63.63 0 0 1-.631-.631V9.232a.63.63 0 0 1 1.262 0v3.016h1.164c.349 0 .63.283.63.631a.63.63 0 0 1-.63.631zM15.15 13.51a.63.63 0 0 1-.63-.631V9.232a.63.63 0 0 1 1.261 0v3.647a.63.63 0 0 1-.631.631zM12 0C5.373 0 0 4.989 0 11.145c0 5.506 4.885 10.119 11.489 10.985.448.097 1.057.296 1.212.68.14.346.092.888.045 1.237l-.196 1.176c-.059.349-.275 1.367 1.198.745 1.472-.621 7.935-4.673 10.825-8.001C26.542 15.727 24 13.633 24 11.145 24 4.989 18.627 0 12 0z"/></svg>
+      </span>
+      LINEで匿名相談する
+    </a>
   </div>
 
-  <div class="input-area">
-    <div class="input-wrap">
-      <textarea id="input" placeholder="建築に関する質問を入力してください..." rows="1"></textarea>
-      <button id="send" onclick="send()">&#x27A4;</button>
-    </div>
-    <div class="disclaimer">※AIによる参考情報です。実際の設計・申請は資格を持つ建築士にご確認ください。</div>
-  </div>
-
-  <script>
-    const chatEl = document.getElementById("chat");
-    const inputEl = document.getElementById("input");
-    const sendBtn = document.getElementById("send");
-    const welcomeEl = document.getElementById("welcome");
-    const sessionId = crypto.randomUUID();
-    let currentMode = "pro";
-
-    // Auto-resize textarea
-    inputEl.addEventListener("input", () => {
-      inputEl.style.height = "auto";
-      inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
-    });
-
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        send();
-      }
-    });
-
-    function setMode(mode) {
-      currentMode = mode;
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-      event.target.classList.add("active");
-    }
-
-    function useTemplate(text) {
-      inputEl.value = text;
-      send();
-    }
-
-    function addMsg(role, content) {
-      if (welcomeEl) welcomeEl.remove();
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      const icon = role === "user" ? "&#x1F464;" : "&#x1F3D7;";
-      div.innerHTML = `<div class="msg-icon">${icon}</div><div class="msg-body">${role === "user" ? escapeHtml(content) : renderMarkdown(content)}</div>`;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-      return div;
-    }
-
-    function addTyping() {
-      const div = document.createElement("div");
-      div.className = "msg assistant";
-      div.id = "typing";
-      div.innerHTML = `<div class="msg-icon">&#x1F3D7;</div><div class="msg-body"><div class="typing"><span></span><span></span><span></span></div></div>`;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-    }
-
-    function removeTyping() {
-      const el = document.getElementById("typing");
-      if (el) el.remove();
-    }
-
-    async function send() {
-      const text = inputEl.value.trim();
-      if (!text) return;
-
-      // Add mode prefix if not pro
-      let message = text;
-      if (currentMode === "easy" && !text.includes("わかりやすく") && !text.includes("施主向け")) {
-        message = "わかりやすく施主向けに説明してください。\n\n" + text;
-      } else if (currentMode === "study" && !text.includes("試験") && !text.includes("勉強")) {
-        message = "試験対策モードで教えてください。\n\n" + text;
-      }
-
-      inputEl.value = "";
-      inputEl.style.height = "auto";
-      sendBtn.disabled = true;
-
-      addMsg("user", text);
-      addTyping();
-
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message, sessionId }),
-        });
-        const data = await res.json();
-        removeTyping();
-
-        if (data.error) {
-          addMsg("assistant", "エラーが発生しました: " + data.error);
-        } else {
-          addMsg("assistant", data.reply);
-        }
-      } catch (err) {
-        removeTyping();
-        addMsg("assistant", "通信エラーが発生しました。サーバーが起動しているか確認してください。");
-      }
-
-      sendBtn.disabled = false;
-      inputEl.focus();
-    }
-
-    async function resetChat() {
-      await fetch("/api/reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId }),
-      });
-      chatEl.innerHTML = "";
-      location.reload();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-    }
-
-    function renderMarkdown(text) {
-      let html = text
-        // Code blocks
-        .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
-        // Tables
-        .replace(/^\|(.+)\|$/gm, (match) => {
-          const cells = match.split("|").filter(c => c.trim());
-          if (cells.every(c => /^[\s\-:]+$/.test(c))) return "<!--sep-->";
-          return cells.map(c => `<td>${c.trim()}</td>`).join("");
-        })
-        // Headings
-        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-        // Bold
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        // Italic
-        .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        // Inline code
-        .replace(/`(.+?)`/g, '<code>$1</code>')
-        // Links
-        .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" style="color:#3b82f6">$1</a>')
-        // Blockquote
-        .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
-        // Unordered list
-        .replace(/^- (.+)$/gm, '<li>$1</li>')
-        // Ordered list
-        .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
-        // Line breaks
-        .replace(/\n\n/g, '</p><p>')
-        .replace(/\n/g, '<br>');
-
-      // Wrap table rows
-      html = html.replace(/((<td>.*?<\/td>)+)/g, '<tr>$1</tr>');
-      html = html.replace(/(<tr>.*?<\/tr>)(<!--sep-->)?(<tr>[\s\S]*?)(?=<[^t]|$)/g, '<table><thead><tr>' + '$1'.replace(/<\/?tr>/g, '') + '</tr></thead><tbody>$3</tbody></table>');
-
-      // Wrap consecutive li
-      html = html.replace(/(<li>.*?<\/li>(<br>)?)+/g, (match) => {
-        const clean = match.replace(/<br>/g, '');
-        return '<ul>' + clean + '</ul>';
-      });
-
-      return '<p>' + html + '</p>';
-    }
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>

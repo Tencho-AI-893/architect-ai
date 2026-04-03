@@ -1,0 +1,381 @@
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  background-color: #111111;
+  color: #E8E8E8;
+  line-height: 1.8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== Variables ===== */
+:root {
+  --gold: #D4AF37;
+  --gold-light: #E8D48B;
+  --gold-dark: #B8962E;
+  --black: #111111;
+  --black-light: #1A1A1A;
+  --black-card: #161616;
+  --white: #F5F5F5;
+  --gray: #999999;
+  --text: #E8E8E8;
+  --text-sub: #AAAAAA;
+  --section-padding: 64px 20px;
+}
+
+/* ===== Hero Section ===== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(
+    160deg,
+    #111111 0%,
+    #1a1510 40%,
+    #111111 100%
+  );
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(212, 175, 55, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 40px 24px;
+  max-width: 440px;
+  width: 100%;
+}
+
+.hero-label {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  color: var(--gold);
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.2s forwards;
+}
+
+.hero-catchcopy {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--white);
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.4s forwards;
+}
+
+.hero-subcopy {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 2;
+  color: var(--text-sub);
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.6s forwards;
+}
+
+/* ===== CTA Button ===== */
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+  color: #111111;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 16px 32px;
+  border-radius: 60px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 4px 24px rgba(212, 175, 55, 0.25);
+}
+
+.cta-button:active {
+  transform: scale(0.97);
+}
+
+.cta-hero {
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 36px;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.8s forwards;
+}
+
+.cta-icon {
+  display: flex;
+  align-items: center;
+}
+
+.cta-sub {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* Scroll Indicator */
+.scroll-indicator {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: fadeIn 1s ease 1.2s forwards;
+}
+
+.scroll-indicator span {
+  display: block;
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ===== Section Common ===== */
+.section-title {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.section-title span {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* ===== Merits Section ===== */
+.merits {
+  padding: var(--section-padding);
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.merit-card {
+  background: var(--black-card);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: 16px;
+  padding: 32px 24px;
+  margin-bottom: 20px;
+  transition: border-color 0.3s ease;
+}
+
+.merit-card:hover {
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+.merit-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212, 175, 55, 0.08);
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.merit-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+
+.merit-desc {
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 1.9;
+  margin-bottom: 16px;
+}
+
+.merit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.merit-list li {
+  font-size: 13px;
+  color: var(--text);
+  padding-left: 20px;
+  position: relative;
+}
+
+.merit-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.6;
+}
+
+/* ===== Message Section ===== */
+.message-section {
+  padding: var(--section-padding);
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.message-content {
+  background: var(--black-card);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: 16px;
+  padding: 32px 24px;
+}
+
+.message-content p {
+  font-size: 14px;
+  color: var(--text-sub);
+  line-height: 2;
+  margin-bottom: 16px;
+}
+
+.message-content p:last-child {
+  margin-bottom: 0;
+}
+
+.message-content strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* ===== Footer Spacer ===== */
+.footer-spacer {
+  height: 100px;
+}
+
+/* ===== Fixed CTA ===== */
+.fixed-cta {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 12px 20px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(17, 17, 17, 0.98) 60%, rgba(17, 17, 17, 0));
+}
+
+.cta-fixed {
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  font-size: 14px;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== Scroll Reveal (JS driven) ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== Responsive Fine-Tuning ===== */
+@media (min-width: 480px) {
+  .hero-catchcopy {
+    font-size: 34px;
+  }
+
+  .hero-subcopy {
+    font-size: 14px;
+  }
+
+  .merit-title {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-catchcopy {
+    font-size: 40px;
+  }
+
+  .merits,
+  .message-section {
+    max-width: 600px;
+  }
+}
