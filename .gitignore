@@ -1,3 +1,10 @@
 node_modules/
 .env
 test-env.mjs
+
+# タスク実行ログ（tasklist runner が生成）
+production_artifacts/log_*.jsonl
+
+# ビルド成果物
+app_build/*
+!app_build/.gitkeep

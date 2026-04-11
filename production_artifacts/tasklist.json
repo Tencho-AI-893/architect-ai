@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "_comment": "このファイルはタスクリストのテンプレート兼スキーマ定義です。計画エンジンがspec.mdから生成します。",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "テンプレート例タスク",
+      "intent": "tasklist.json のフォーマットを示すためのサンプル",
+      "touched_paths": ["production_artifacts/tasklist.json"],
+      "commands": {
+        "setup": "npm ci",
+        "lint": "npm run lint",
+        "test": "npm test",
+        "run": "npm run dev"
+      },
+      "acceptance": [
+        "tasklist.json が有効なJSONである",
+        "全タスクが必須フィールドを持つ",
+        "BLOCKEDタスクにはquestionsが対応する"
+      ],
+      "claude_prompt": "production_artifacts/tasklist.json を読み、フォーマットが正しいことを確認せよ。",
+      "risk": "なし（テンプレートのみ）",
+      "status": "READY"
+    }
+  ],
+  "questions": []
+}
