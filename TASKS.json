@@ -1,0 +1,94 @@
+[
+  {
+    "task_id": "T-001",
+    "description": "public/ambassador.html を作成し、HTML5基本構造（DOCTYPE、lang=ja、meta viewport、meta charset、title、OGPメタタグ）とCSS変数定義・リセットCSSをインラインで記述する。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "public/ambassador.html が存在し、DOCTYPE宣言、lang='ja'、viewport meta、charset meta、titleタグ、OGPメタタグ（og:title, og:description）、CSS変数定義（--primary, --secondary等）、box-sizing: border-boxリセットが含まれていること。",
+    "dependencies": [],
+    "status": "done"
+  },
+  {
+    "task_id": "T-002",
+    "description": "ヒーローセクションを実装する。キャッチコピー「あなたの紹介が、次のスマイルを生む。」、サブコピー、CTAボタン「アンバサダーに参加する」（#register へのアンカーリンク）、背景グラデーションを含むHTMLとCSSを記述する。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "ヒーローセクションにh1キャッチコピー、サブコピーのp要素、CTAボタン（href='#register'）が存在し、背景にlinear-gradientが適用されていること。ボタンのタップターゲットが44px以上であること。",
+    "dependencies": ["T-001"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-003",
+    "description": "仕組み説明セクションを実装する。「登録」「紹介リンク発行」「報酬GET」の3ステップをカード形式で横並び（PC）/縦並び（SP）に配置する。各ステップにはステップ番号、アイコン（CSSまたはHTMLエンティティ）、タイトル、説明テキストを含める。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "3つのステップカードが存在し、各カードにステップ番号、アイコン、タイトル、説明テキストが含まれていること。PC幅（640px以上）でflex横並び、SP幅で縦並びになるCSSが定義されていること。",
+    "dependencies": ["T-001"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-004",
+    "description": "報酬テーブルセクションを実装する。セクション見出し、紹介人数と報酬単価の4段階テーブル、注釈テキストを含むHTMLとスタイルを記述する。テーブルはSP表示でも横スクロールなしで読めるデザインとする。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "tableタグで4行のデータ行が存在し、th/tdが適切に使われていること。セクション見出し（h2）が存在すること。SP幅でもテーブルが画面内に収まるCSSが定義されていること。",
+    "dependencies": ["T-001"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-005",
+    "description": "登録フォームセクションを実装する。id='register'のセクションに、氏名・メールアドレス・電話番号の入力フィールド、利用規約同意チェックボックス、送信ボタンを配置する。formのaction属性はFormspreeのプレースホルダーURL（https://formspree.io/f/YOUR_FORM_ID）、method='POST'とする。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "id='register'のsectionが存在し、form要素のaction='https://formspree.io/f/YOUR_FORM_ID'、method='POST'であること。氏名（type=text, required）、メール（type=email, required）、電話（type=tel, required）、チェックボックス（required）、送信ボタン（type=submit）が存在すること。各inputにname属性とlabel要素が紐付いていること。",
+    "dependencies": ["T-001"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-006",
+    "description": "FAQアコーディオンセクションを実装する。5つのQ&A項目をdetails/summary要素で実装し、クリックで開閉するアコーディオン動作を実現する。aria属性を適切に設定する。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "5つのdetails/summary要素が存在し、各summaryにFAQの質問テキスト、details内に回答テキストが含まれていること。開閉時にスムーズなアニメーションが適用されるCSSが定義されていること。",
+    "dependencies": ["T-001"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-007",
+    "description": "フッターセクションを実装する。利用規約・プライバシーポリシーへのリンク（#プレースホルダー）、コピーライト表記「© 2026 SM.Carma All rights reserved.」を配置する。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "footer要素が存在し、利用規約リンク、プライバシーポリシーリンク、コピーライトテキストが含まれていること。",
+    "dependencies": ["T-001"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-008",
+    "description": "JavaScript を実装する。(1) CTAボタンのスムーズスクロール、(2) フォームのフロントエンドバリデーション（メール形式チェック、電話番号数字チェック、チェックボックス未チェック時のエラー表示）、(3) フォーム送信後のサンクスメッセージ表示（fetch APIでFormspreeに送信し、成功時にフォームをサンクスメッセージに差し替え）を実装する。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "CTAボタンクリックでid='register'へスムーズスクロールすること。フォーム送信時にバリデーションが実行され、不正入力でエラーメッセージが表示されること。フォーム送信処理がfetch APIで実装され、成功時にサンクスメッセージが表示されること。",
+    "dependencies": ["T-002", "T-005", "T-006"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-009",
+    "description": "レスポンシブ対応とアクセシビリティの最終調整を行う。(1) 全セクションがSP幅（320px〜640px）で正しく表示されるか確認・修正、(2) セマンティックHTML要素（main, section, nav）の使用確認、(3) aria属性の追加（アコーディオン、フォーム）、(4) フォーカス可視スタイル（:focus-visible）の追加、(5) scroll-behavior: smoothの追加。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [],
+    "verification_criteria": "html要素にscroll-behavior: smoothが設定されていること。main要素でコンテンツが囲まれていること。全inputに対応するlabel（for属性）が存在すること。:focus-visibleスタイルが定義されていること。320px幅でもレイアウト崩れがないこと。",
+    "dependencies": ["T-008"],
+    "status": "done"
+  },
+  {
+    "task_id": "T-010",
+    "description": "パフォーマンス最適化と最終検証を行う。(1) 不要なCSSの削除、(2) CSSアニメーションのwill-change/transform活用確認、(3) HTMLファイルサイズが50KB以下であることの確認、(4) ブラウザでの実際の表示確認（開発サーバー起動→ /ambassador.html アクセス）。",
+    "files_to_edit": ["public/ambassador.html"],
+    "commands_to_run": [
+      "wc -c public/ambassador.html"
+    ],
+    "verification_criteria": "ambassador.htmlのファイルサイズが50KB以下であること。開発サーバーで /ambassador.html にアクセスして全セクション（ヒーロー、ステップ、報酬テーブル、フォーム、FAQ、フッター）が正しく表示されること。",
+    "dependencies": ["T-009"],
+    "status": "done"
+  }
+]

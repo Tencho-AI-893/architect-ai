@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SM.Carma アンバサダー・プログラム | あなたの紹介が、次のスマイルを生む。</title>
+  <meta name="description" content="SM.Carmaアンバサダー・プログラムに参加して、紹介報酬を得よう。登録無料、SNSで簡単シェア。">
+  <meta property="og:title" content="SM.Carma アンバサダー・プログラム">
+  <meta property="og:description" content="あなたの紹介が、次のスマイルを生む。アンバサダーに参加して紹介報酬を獲得しよう。">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#FF6B35">
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --primary-dark: #E55A25;
+      --secondary: #004E89;
+      --secondary-dark: #003D6B;
+      --accent: #FFD700;
+      --bg: #FFFAF5;
+      --bg-alt: #FFF5EB;
+      --text: #1A1A2E;
+      --text-light: #4A4A5A;
+      --text-muted: #7A7A8A;
+      --white: #FFFFFF;
+      --border: #E8E0D8;
+      --success: #28A745;
+      --error: #DC3545;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    a {
+      color: var(--secondary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* ===== Layout ===== */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      padding: 64px 0;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .section-subtitle {
+      font-size: 15px;
+      text-align: center;
+      color: var(--text-light);
+      margin-bottom: 40px;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #FF8F65 50%, var(--accent) 100%);
+      padding: 80px 0 72px;
+      text-align: center;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 6px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      opacity: 0.92;
+      margin-bottom: 36px;
+      line-height: 1.7;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background: var(--white);
+      color: var(--primary);
+      font-size: 17px;
+      font-weight: 700;
+      padding: 16px 40px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      min-height: 54px;
+      min-width: 44px;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.2);
+      text-decoration: none;
+    }
+
+    .cta-btn:active {
+      transform: translateY(0);
+    }
+
+    /* ===== Steps ===== */
+    .steps {
+      background: var(--white);
+    }
+
+    .steps-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .step-card {
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      color: var(--white);
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .step-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .step-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .step-card p {
+      font-size: 14px;
+      color: var(--text-light);
+      line-height: 1.7;
+    }
+
+    .step-arrow {
+      display: none;
+      font-size: 24px;
+      color: var(--primary);
+      align-self: center;
+    }
+
+    /* ===== Rewards ===== */
+    .rewards {
+      background: var(--bg-alt);
+    }
+
+    .reward-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .reward-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .reward-table th,
+    .reward-table td {
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .reward-table thead th {
+      background: var(--secondary);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+    }
+
+    .reward-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+
+    .reward-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .reward-table tbody tr:hover {
+      background: var(--bg-alt);
+    }
+
+    .reward-table .highlight-row {
+      background: #FFF8E1;
+      font-weight: 600;
+    }
+
+    .reward-table .highlight-row:hover {
+      background: #FFF3CC;
+    }
+
+    .reward-price {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .reward-note {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    /* ===== Form ===== */
+    .register {
+      background: var(--white);
+    }
+
+    .form-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-group label .required {
+      color: var(--error);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="tel"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-family: inherit;
+      background: var(--white);
+      color: var(--text);
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.15);
+    }
+
+    .form-group input.error {
+      border-color: var(--error);
+    }
+
+    .form-group .error-msg {
+      color: var(--error);
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .form-group .error-msg.visible {
+      display: block;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checkbox-group label {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-light);
+      cursor: pointer;
+      line-height: 1.6;
+    }
+
+    .checkbox-group a {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      display: block;
+      width: 100%;
+      background: var(--primary);
+      color: var(--white);
+      font-size: 17px;
+      font-weight: 700;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      margin-top: 24px;
+      min-height: 54px;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      background: #CCC;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .thanks-msg {
+      text-align: center;
+      padding: 40px 20px;
+      display: none;
+    }
+
+    .thanks-msg.visible {
+      display: block;
+    }
+
+    .thanks-msg .thanks-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .thanks-msg h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 12px;
+    }
+
+    .thanks-msg p {
+      font-size: 15px;
+      color: var(--text-light);
+      line-height: 1.7;
+    }
+
+    /* ===== FAQ ===== */
+    .faq {
+      background: var(--bg-alt);
+    }
+
+    .faq-list {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 18px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.2s;
+      min-height: 44px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--primary);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .faq-item[open] summary::after {
+      content: "\2212";
+    }
+
+    .faq-item summary:hover {
+      background: var(--bg);
+    }
+
+    .faq-answer {
+      padding: 0 20px 18px;
+      font-size: 14px;
+      color: var(--text-light);
+      line-height: 1.8;
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: var(--secondary);
+      color: rgba(255, 255, 255, 0.8);
+      padding: 32px 0;
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--white);
+      text-decoration: underline;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* ===== Responsive (PC) ===== */
+    @media (min-width: 640px) {
+      .hero {
+        padding: 100px 0 88px;
+      }
+
+      .hero h1 {
+        font-size: 40px;
+      }
+
+      .hero-sub {
+        font-size: 17px;
+      }
+
+      .section {
+        padding: 80px 0;
+      }
+
+      .section-title {
+        font-size: 30px;
+        margin-bottom: 16px;
+      }
+
+      .steps-grid {
+        flex-direction: row;
+        align-items: stretch;
+      }
+
+      .step-card {
+        flex: 1;
+      }
+
+      .step-arrow {
+        display: flex;
+      }
+
+      .form-card {
+        padding: 40px 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="container">
+        <span class="hero-badge">SM.Carma Ambassador Program</span>
+        <h1>あなたの紹介が、<br>次のスマイルを生む。</h1>
+        <p class="hero-sub">SM.Carmaアンバサダーに登録して、<br>紹介するだけで報酬を獲得できます。</p>
+        <a href="#register" class="cta-btn">アンバサダーに参加する</a>
+      </div>
+    </section>
+
+    <!-- Steps Section -->
+    <section class="steps section" id="steps">
+      <div class="container">
+        <h2 class="section-title">かんたん3ステップ</h2>
+        <p class="section-subtitle">登録から報酬獲得まで、シンプルな仕組みです。</p>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-number">1</span>
+            <span class="step-icon" aria-hidden="true">&#x1F4DD;</span>
+            <h3>アンバサダー登録</h3>
+            <p>下記フォームから簡単に登録。費用は一切かかりません。</p>
+          </div>
+          <span class="step-arrow" aria-hidden="true">&#x27A1;</span>
+          <div class="step-card">
+            <span class="step-number">2</span>
+            <span class="step-icon" aria-hidden="true">&#x1F517;</span>
+            <h3>紹介リンク発行</h3>
+            <p>あなた専用の紹介リンクが発行されます。SNSやメールで共有しましょう。</p>
+          </div>
+          <span class="step-arrow" aria-hidden="true">&#x27A1;</span>
+          <div class="step-card">
+            <span class="step-number">3</span>
+            <span class="step-icon" aria-hidden="true">&#x1F4B0;</span>
+            <h3>報酬GET</h3>
+            <p>紹介した方が成約すると、あなたに報酬が支払われます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rewards Table Section -->
+    <section class="rewards section" id="rewards">
+      <div class="container">
+        <h2 class="section-title">報酬プラン</h2>
+        <p class="section-subtitle">紹介すればするほど、報酬単価がアップします。</p>
+        <div class="reward-table-wrap">
+          <table class="reward-table">
+            <thead>
+              <tr>
+                <th scope="col">紹介人数（月間）</th>
+                <th scope="col">報酬単価（1件あたり）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1〜5人</td>
+                <td class="reward-price">&yen;3,000</td>
+              </tr>
+              <tr>
+                <td>6〜10人</td>
+                <td class="reward-price">&yen;5,000</td>
+              </tr>
+              <tr>
+                <td>11〜20人</td>
+                <td class="reward-price">&yen;8,000</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>21人以上</td>
+                <td class="reward-price">&yen;10,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="reward-note">※ 報酬は月末締め、翌月15日にお振込みいたします。金額は変更になる場合があります。</p>
+      </div>
+    </section>
+
+    <!-- Registration Form Section -->
+    <section class="register section" id="register">
+      <div class="container">
+        <h2 class="section-title">アンバサダー登録</h2>
+        <p class="section-subtitle">以下のフォームに入力して、今すぐ参加しましょう。</p>
+        <div class="form-card">
+          <form id="ambassador-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+            <div class="form-group">
+              <label for="name">氏名<span class="required">*必須</span></label>
+              <input type="text" id="name" name="name" required placeholder="例: 山田 太郎" autocomplete="name">
+              <div class="error-msg" id="name-error">氏名を入力してください。</div>
+            </div>
+            <div class="form-group">
+              <label for="email">メールアドレス<span class="required">*必須</span></label>
+              <input type="email" id="email" name="email" required placeholder="例: taro@example.com" autocomplete="email">
+              <div class="error-msg" id="email-error">正しいメールアドレスを入力してください。</div>
+            </div>
+            <div class="form-group">
+              <label for="phone">電話番号<span class="required">*必須</span></label>
+              <input type="tel" id="phone" name="phone" required placeholder="例: 09012345678" autocomplete="tel" inputmode="numeric" pattern="[0-9]{10,11}">
+              <div class="error-msg" id="phone-error">ハイフンなしの数字10〜11桁で入力してください。</div>
+            </div>
+            <div class="form-group">
+              <div class="checkbox-group">
+                <input type="checkbox" id="agree" name="agree" required>
+                <label for="agree"><a href="#" target="_blank">利用規約</a>および<a href="#" target="_blank">プライバシーポリシー</a>に同意する</label>
+              </div>
+              <div class="error-msg" id="agree-error">利用規約への同意が必要です。</div>
+            </div>
+            <button type="submit" class="submit-btn" id="submit-btn">アンバサダーに登録する</button>
+          </form>
+          <div class="thanks-msg" id="thanks-msg">
+            <span class="thanks-icon" aria-hidden="true">&#x1F389;</span>
+            <h3>登録ありがとうございます！</h3>
+            <p>確認メールをお送りしましたので、<br>メールボックスをご確認ください。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq section" id="faq">
+      <div class="container">
+        <h2 class="section-title">よくある質問</h2>
+        <p class="section-subtitle">ご不明な点がありましたら、お気軽にお問い合わせください。</p>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>アンバサダーになるための費用はかかりますか？</summary>
+            <div class="faq-answer">いいえ、完全無料で参加できます。登録費・年会費などは一切かかりません。</div>
+          </details>
+          <details class="faq-item">
+            <summary>報酬はいつ支払われますか？</summary>
+            <div class="faq-answer">毎月末締め、翌月15日にご指定の銀行口座へお振込みいたします。</div>
+          </details>
+          <details class="faq-item">
+            <summary>紹介リンクはどこで使えますか？</summary>
+            <div class="faq-answer">SNS（Instagram、X、LINEなど）、メッセージアプリ、メール、ブログなど、どこでも自由に共有いただけます。</div>
+          </details>
+          <details class="faq-item">
+            <summary>紹介人数に上限はありますか？</summary>
+            <div class="faq-answer">上限はありません。紹介すればするほど報酬が増え、さらに単価もアップします。</div>
+          </details>
+          <details class="faq-item">
+            <summary>退会したい場合はどうすればいいですか？</summary>
+            <div class="faq-answer">サポート窓口にご連絡いただければ、即日対応いたします。退会後の費用請求もございません。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <nav class="footer-links" aria-label="フッターリンク">
+        <a href="#">利用規約</a>
+        <a href="#">プライバシーポリシー</a>
+      </nav>
+      <p class="footer-copy">&copy; 2026 SM.Carma All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      // === Smooth Scroll for CTA ===
+      document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener("click", function(e) {
+          var targetId = this.getAttribute("href");
+          if (targetId === "#") return;
+          var target = document.querySelector(targetId);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      // === Form Validation & Submission ===
+      var form = document.getElementById("ambassador-form");
+      var thanksMsg = document.getElementById("thanks-msg");
+      var submitBtn = document.getElementById("submit-btn");
+
+      var fields = {
+        name: {
+          el: document.getElementById("name"),
+          errorEl: document.getElementById("name-error"),
+          validate: function(v) { return v.trim().length > 0; }
+        },
+        email: {
+          el: document.getElementById("email"),
+          errorEl: document.getElementById("email-error"),
+          validate: function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+        },
+        phone: {
+          el: document.getElementById("phone"),
+          errorEl: document.getElementById("phone-error"),
+          validate: function(v) { return /^[0-9]{10,11}$/.test(v); }
+        },
+        agree: {
+          el: document.getElementById("agree"),
+          errorEl: document.getElementById("agree-error"),
+          validate: function() { return document.getElementById("agree").checked; }
+        }
+      };
+
+      function showError(field, show) {
+        if (show) {
+          field.errorEl.classList.add("visible");
+          if (field.el.type !== "checkbox") field.el.classList.add("error");
+        } else {
+          field.errorEl.classList.remove("visible");
+          if (field.el.type !== "checkbox") field.el.classList.remove("error");
+        }
+      }
+
+      // Real-time validation on blur
+      Object.keys(fields).forEach(function(key) {
+        var f = fields[key];
+        var eventType = f.el.type === "checkbox" ? "change" : "blur";
+        f.el.addEventListener(eventType, function() {
+          var value = f.el.type === "checkbox" ? "" : f.el.value;
+          showError(f, !f.validate(value));
+        });
+      });
+
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        var isValid = true;
+        Object.keys(fields).forEach(function(key) {
+          var f = fields[key];
+          var value = f.el.type === "checkbox" ? "" : f.el.value;
+          var valid = f.validate(value);
+          showError(f, !valid);
+          if (!valid) isValid = false;
+        });
+
+        if (!isValid) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "送信中...";
+
+        var formData = new FormData(form);
+
+        fetch(form.action, {
+          method: "POST",
+          body: formData,
+          headers: { "Accept": "application/json" }
+        })
+        .then(function(response) {
+          if (response.ok) {
+            form.style.display = "none";
+            thanksMsg.classList.add("visible");
+          } else {
+            throw new Error("送信に失敗しました");
+          }
+        })
+        .catch(function() {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "アンバサダーに登録する";
+          alert("送信に失敗しました。時間をおいて再度お試しください。");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
